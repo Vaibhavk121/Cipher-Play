@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 CryptoMaster Academy - Vernam Cipher Challenge</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Particle Background -->
+    <div class="particle-container" id="particles"></div>
+    
+    <!-- Matrix Rain Effect -->
+    <canvas id="matrixCanvas" class="matrix-bg"></canvas>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-user-secret"></i>
+                        <div class="logo-glow"></div>
+                    </div>
+                    <div class="logo-text">
+                        <h1>Cipher Play</h1>
+                        <span class="subtitle">🔐 Vernam Cipher Challenge</span>
+                    </div>
+                </div>
+                
+                <!-- Player Stats -->
+                <div class="player-stats">
+                    <div class="stat-item">
+                        <i class="fas fa-trophy"></i>
+                        <span>Level <span id="playerLevel">1</span></span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-star"></i>
+                        <span id="playerXP">0</span> XP
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-fire"></i>
+                        <span id="streakCount">0</span> Streak
+                    </div>
+                </div>
+                
+                <div class="header-actions">
+                    <button class="btn btn-neon" id="themeToggle">
+                        <i class="fas fa-moon"></i>
+                        <span class="btn-glow"></span>
+                    </button>
+                    <button class="btn btn-neon" id="achievementsBtn">
+                        <i class="fas fa-medal"></i>
+                        Achievements
+                        <span class="btn-glow"></span>
+                    </button>
+                    <button class="btn btn-neon" id="leaderboardBtn">
+                        <i class="fas fa-crown"></i>
+                        Leaderboard
+                        <span class="btn-glow"></span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tab-nav">
+            <button class="tab-btn active" data-tab="encrypt" data-difficulty="beginner">
+                <div class="tab-icon">
+                    <i class="fas fa-lock"></i>
+                    <div class="icon-pulse"></div>
+                </div>
+                <span>🔒 Encrypt Mission</span>
+                <div class="difficulty-badge beginner">Beginner</div>
+            </button>
+            <button class="tab-btn" data-tab="decrypt" data-difficulty="intermediate">
+                <div class="tab-icon">
+                    <i class="fas fa-unlock"></i>
+                    <div class="icon-pulse"></div>
+                </div>
+                <span>🔓 Decrypt Challenge</span>
+                <div class="difficulty-badge intermediate">Intermediate</div>
+            </button>
+            <button class="tab-btn" data-tab="visualize" data-difficulty="advanced">
+                <div class="tab-icon">
+                    <i class="fas fa-brain"></i>
+                    <div class="icon-pulse"></div>
+                </div>
+                <span>🧠 Cipher Laboratory</span>
+                <div class="difficulty-badge advanced">Advanced</div>
+            </button>
+            <button class="tab-btn" data-tab="battle" data-difficulty="expert">
+                <div class="tab-icon">
+                    <i class="fas fa-sword"></i>
+                    <div class="icon-pulse"></div>
+                </div>
+                <span>⚔️ Crypto Battle</span>
+                <div class="difficulty-badge expert">Expert</div>
+            </button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Encrypt Tab -->
+            <div class="tab-content active" id="encrypt-tab">
+                <!-- Mission Briefing -->
+                <div class="mission-briefing">
+                    <div class="briefing-header">
+                        <i class="fas fa-scroll"></i>
+                        <h2>🎯 Mission: Secure the Secret Message</h2>
+                    </div>
+                    <p>Agent, your mission is to encrypt a top-secret message using the legendary Vernam Cipher. Choose your encryption method wisely!</p>
+                    <div class="mission-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="encryptProgress"></div>
+                        </div>
+                        <span>Mission Progress: <span id="encryptProgressText">0%</span></span>
+                    </div>
+                </div>
+
+                <div class="content-grid">
+                    <div class="input-panel game-panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-keyboard"></i> Secret Message Input</h3>
+                            <div class="panel-score">
+                                <i class="fas fa-gem"></i>
+                                <span id="inputScore">0</span> pts
+                            </div>
+                        </div>
+                        
+                        <!-- Fun Message Suggestions -->
+                        <div class="message-suggestions">
+                            <span>💡 Try these secret messages:</span>
+                            <div class="suggestion-chips">
+                                <button class="chip" data-message="ATTACK AT DAWN">🗡️ Attack at Dawn</button>
+                                <button class="chip" data-message="THE EAGLE HAS LANDED">🦅 Eagle Landing</button>
+                                <button class="chip" data-message="CRYPTO IS AWESOME">🚀 Crypto Power</button>
+                                <button class="chip" data-message="HELLO WORLD">👋 Classic Hello</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="plaintext">🔤 Your Secret Message</label>
+                            <div class="input-container">
+                                <textarea id="plaintext" placeholder="Type your top-secret message here..." rows="6"></textarea>
+                                <div class="input-effects">
+                                    <div class="typing-indicator"></div>
+                                </div>
+                            </div>
+                            <div class="char-count">
+                                <span id="charCount">0</span> characters
+                                <div class="security-meter">
+                                    <span>Security Level:</span>
+                                    <div class="meter-bars">
+                                        <div class="meter-bar"></div>
+                                        <div class="meter-bar"></div>
+                                        <div class="meter-bar"></div>
+                                        <div class="meter-bar"></div>
+                                        <div class="meter-bar"></div>
+                                    </div>
+                                    <span id="securityLevel">Minimal</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>🎮 Choose Your Encryption Strategy</label>
+                            <div class="strategy-cards">
+                                <label class="strategy-card" data-strategy="manual">
+                                    <input type="radio" name="keyMode" value="manual" checked>
+                                    <div class="card-content">
+                                        <div class="card-icon">🎯</div>
+                                        <h4>Manual Master</h4>
+                                        <p>Craft your own key</p>
+                                        <div class="difficulty-stars">
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="far fa-star"></i>
+                                        </div>
+                                        <div class="xp-reward">+10 XP</div>
+                                    </div>
+                                </label>
+                                <label class="strategy-card" data-strategy="random">
+                                    <input type="radio" name="keyMode" value="random">
+                                    <div class="card-content">
+                                        <div class="card-icon">🎲</div>
+                                        <h4>Random Warrior</h4>
+                                        <p>Let chaos decide</p>
+                                        <div class="difficulty-stars">
+                                            <i class="fas fa-star"></i>
+                                            <i class="far fa-star"></i>
+                                            <i class="far fa-star"></i>
+                                        </div>
+                                        <div class="xp-reward">+5 XP</div>
+                                    </div>
+                                </label>
+                                <label class="strategy-card" data-strategy="repeat">
+                                    <input type="radio" name="keyMode" value="repeat">
+                                    <div class="card-content">
+                                        <div class="card-icon">🔄</div>
+                                        <h4>Pattern Sage</h4>
+                                        <p>Repeat and conquer</p>
+                                        <div class="difficulty-stars">
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                        </div>
+                                        <div class="xp-reward">+15 XP</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="encryptKey">🗝️ Your Encryption Key</label>
+                            <div class="key-input-container">
+                                <div class="input-with-btn">
+                                    <input type="text" id="encryptKey" placeholder="Enter your secret key or generate one...">
+                                    <button class="btn btn-magic" id="generateKey">
+                                        <i class="fas fa-wand-magic-sparkles"></i>
+                                        <span>Generate</span>
+                                        <div class="magic-particles"></div>
+                                    </button>
+                                </div>
+                                <div class="key-strength-meter">
+                                    <div class="strength-bar">
+                                        <div class="strength-fill" id="keyStrengthFill"></div>
+                                    </div>
+                                    <div class="key-info">
+                                        <span>Key length: <span id="keyLength">0</span></span>
+                                        <span class="strength-text" id="keyStrengthText">Enter a key</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button class="btn btn-epic" id="encryptBtn" disabled>
+                                <div class="btn-content">
+                                    <i class="fas fa-rocket"></i>
+                                    <span>🚀 Launch Encryption</span>
+                                </div>
+                                <div class="btn-particles"></div>
+                                <div class="btn-glow"></div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="output-panel game-panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-treasure-chest"></i> Encrypted Treasure</h3>
+                            <div class="panel-actions">
+                                <button class="btn btn-neon btn-sm" id="copyHex">
+                                    <i class="fas fa-copy"></i>
+                                    Copy Hex
+                                </button>
+                                <button class="btn btn-neon btn-sm" id="shareResult">
+                                    <i class="fas fa-share"></i>
+                                    Share
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Encryption Success Animation -->
+                        <div class="success-animation" id="encryptionSuccess">
+                            <div class="success-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="success-text">Mission Accomplished!</div>
+                            <div class="fireworks"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>🔐 Encrypted Data (Hex Format)</label>
+                            <div class="output-container">
+                                <textarea id="ciphertextHex" readonly rows="8" placeholder="Your encrypted treasure will appear here like magic..."></textarea>
+                                <div class="hex-visualizer" id="hexVisualizer"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>📦 Base64 Package</label>
+                            <div class="input-with-btn">
+                                <input type="text" id="ciphertextB64" readonly placeholder="Compact base64 format for easy sharing...">
+                                <button class="btn btn-magic" id="copyB64">
+                                    <i class="fas fa-magic"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Performance Dashboard -->
+                        <div class="performance-dashboard">
+                            <div class="dashboard-header">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span>Performance Metrics</span>
+                            </div>
+                            <div class="metrics-grid">
+                                <div class="metric-card">
+                                    <div class="metric-icon">⚡</div>
+                                    <div class="metric-value" id="encryptTime">-</div>
+                                    <div class="metric-label">Speed (ms)</div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-icon">🎯</div>
+                                    <div class="metric-value" id="encryptStatus">Ready</div>
+                                    <div class="metric-label">Status</div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-icon">🏆</div>
+                                    <div class="metric-value" id="encryptScore">0</div>
+                                    <div class="metric-label">Score</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Decrypt Tab -->
+            <div class="tab-content" id="decrypt-tab">
+                <div class="content-grid">
+                    <div class="input-panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-shield-alt"></i> Encrypted Data</h3>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="cipherHexInput">Ciphertext (Hex)</label>
+                            <textarea id="cipherHexInput" placeholder="Enter hex-encoded ciphertext..." rows="6"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="decryptKey">Decryption Key</label>
+                            <input type="text" id="decryptKey" placeholder="Enter the decryption key...">
+                        </div>
+
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" id="decryptBtn">
+                                <i class="fas fa-unlock"></i>
+                                Decrypt
+                            </button>
+                            <button class="btn btn-outline" id="loadFile">
+                                <i class="fas fa-file-upload"></i>
+                                Load File
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="output-panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-file-alt"></i> Decrypted Text</h3>
+                            <button class="btn btn-sm btn-outline" id="copyDecrypted">
+                                <i class="fas fa-copy"></i>
+                                Copy
+                            </button>
+                        </div>
+                        
+                        <div class="form-group">
+                            <textarea id="decryptedText" readonly rows="12" placeholder="Decrypted message will appear here..."></textarea>
+                        </div>
+
+                        <div class="encryption-info">
+                            <div class="info-item">
+                                <span class="label">Time:</span>
+                                <span id="decryptTime">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Status:</span>
+                                <span id="decryptStatus" class="status">Ready</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visualize Tab -->
+            <div class="tab-content" id="visualize-tab">
+                <div class="visualize-controls">
+                    <button class="btn btn-primary" id="buildSteps">
+                        <i class="fas fa-play"></i>
+                        Start Visualization
+                    </button>
+                    <button class="btn btn-outline" id="prevStep" disabled>
+                        <i class="fas fa-step-backward"></i>
+                        Previous
+                    </button>
+                    <button class="btn btn-outline" id="nextStep" disabled>
+                        <i class="fas fa-step-forward"></i>
+                        Next
+                    </button>
+                    <button class="btn btn-outline" id="showAllBits">
+                        <i class="fas fa-list"></i>
+                        Show All
+                    </button>
+                    <div class="step-counter">
+                        Step <span id="currentStep">0</span> of <span id="totalSteps">0</span>
+                    </div>
+                </div>
+
+                <div class="visualization-grid">
+                    <div class="bit-panel">
+                        <h4><i class="fas fa-file-alt"></i> Plaintext</h4>
+                        <div class="bit-display" id="plaintextBits"></div>
+                    </div>
+                    <div class="bit-panel">
+                        <h4><i class="fas fa-key"></i> Key</h4>
+                        <div class="bit-display" id="keyBits"></div>
+                    </div>
+                    <div class="bit-panel">
+                        <h4><i class="fas fa-shield-alt"></i> Ciphertext</h4>
+                        <div class="bit-display" id="ciphertextBits"></div>
+                    </div>
+                </div>
+
+                <div class="step-explanation">
+                    <h4><i class="fas fa-info-circle"></i> Step Explanation</h4>
+                    <div id="stepInfo" class="explanation-content">
+                        Click "Start Visualization" to begin the step-by-step encryption process.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Crypto Battle Tab -->
+            <div class="tab-content" id="battle-tab">
+                <div class="battle-arena">
+                    <div class="arena-header">
+                        <h2>⚔️ Crypto Battle Arena</h2>
+                        <p>Face off against AI opponents in epic encryption duels!</p>
+                    </div>
+
+                    <div class="battle-selection">
+                        <div class="opponent-cards">
+                            <div class="opponent-card" data-opponent="rookie">
+                                <div class="opponent-avatar">🤖</div>
+                                <h3>Rookie Bot</h3>
+                                <div class="opponent-stats">
+                                    <span>Difficulty: ⭐</span>
+                                    <span>Reward: 50 XP</span>
+                                </div>
+                                <button class="btn btn-battle">Challenge</button>
+                            </div>
+                            <div class="opponent-card coming-soon" data-opponent="veteran">
+                                <div class="coming-soon-badge">🚧 COMING SOON</div>
+                                <div class="opponent-avatar">🦾</div>
+                                <h3>Veteran Cipher</h3>
+                                <div class="opponent-stats">
+                                    <span>Difficulty: ⭐⭐⭐</span>
+                                    <span>Reward: 150 XP</span>
+                                </div>
+                                <button class="btn btn-battle" disabled>Challenge</button>
+                            </div>
+                            <div class="opponent-card coming-soon" data-opponent="master">
+                                <div class="coming-soon-badge">🚧 COMING SOON</div>
+                                <div class="opponent-avatar">🧠</div>
+                                <h3>Crypto Master</h3>
+                                <div class="opponent-stats">
+                                    <span>Difficulty: ⭐⭐⭐⭐⭐</span>
+                                    <span>Reward: 500 XP</span>
+                                </div>
+                                <button class="btn btn-battle" disabled>Challenge</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="battle-interface" id="battleInterface" style="display: none;">
+                        <div class="battle-header">
+                            <h2>🔥 CRYPTO BATTLE IN PROGRESS 🔥</h2>
+                            <div class="battle-status">
+                                <span class="status-text" id="battleStatus">Decrypt the message to win!</span>
+                            </div>
+                        </div>
+
+                        <div class="battle-timer">
+                            <div class="timer-circle">
+                                <span id="battleTimer">60</span>
+                            </div>
+                            <div class="timer-label">Seconds Remaining</div>
+                        </div>
+                        
+                        <div class="battle-challenge">
+                            <h3 id="battleChallenge">Decrypt this message:</h3>
+                            <div class="challenge-text" id="challengeText"></div>
+                            <div class="battle-input-section">
+                                <input type="text" id="battleAnswer" placeholder="ENTER YOUR ANSWER HERE..." maxlength="50">
+                                <button class="btn btn-epic" id="submitAnswer">
+                                    <i class="fas fa-sword"></i>
+                                    ATTACK!
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="battle-score">
+                            <div class="score-item player-score">
+                                <div class="score-label">🧠 YOU</div>
+                                <div class="score-value" id="playerScore">0</div>
+                            </div>
+                            <div class="score-vs">VS</div>
+                            <div class="score-item ai-score">
+                                <div class="score-label">🤖 AI</div>
+                                <div class="score-value" id="aiScore">0</div>
+                            </div>
+                        </div>
+
+                        <div class="battle-actions">
+                            <button class="btn btn-outline" id="surrenderBattle">
+                                <i class="fas fa-flag"></i>
+                                Surrender
+                            </button>
+                            <button class="btn btn-neon" id="hintButton">
+                                <i class="fas fa-lightbulb"></i>
+                                Hint (-10 XP)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <div>Processing...</div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Achievement Popup -->
+    <div class="achievement-popup" id="achievementPopup">
+        <div class="achievement-content">
+            <div class="achievement-icon">🏆</div>
+            <div class="achievement-text">
+                <h3 id="achievementTitle">Achievement Unlocked!</h3>
+                <p id="achievementDesc">You've earned a new badge!</p>
+            </div>
+            <div class="achievement-xp">+<span id="achievementXP">0</span> XP</div>
+        </div>
+    </div>
+
+    <!-- Level Up Popup -->
+    <div class="levelup-popup" id="levelupPopup">
+        <div class="levelup-content">
+            <div class="levelup-animation">
+                <div class="level-burst"></div>
+                <div class="level-text">
+                    <h2>LEVEL UP!</h2>
+                    <p>You reached level <span id="newLevel">2</span>!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sound Effects -->
+    <audio id="successSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT" type="audio/wav">
+    </audio>
+    <audio id="levelupSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT" type="audio/wav">
+    </audio>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/particles.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/matrix.js') }}"></script>
+</body>
+</html>
